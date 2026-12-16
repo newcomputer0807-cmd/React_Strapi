@@ -18,8 +18,8 @@ function App() {
   const [name, setName] = useState('');
   const [age, setAge] = useState(0);
   const [birthday, setBirthday] = useState('');
-  const [selectedStudentIds, setSelectedStudentIds] =
-    useState<string[]>([]); const [loading, setLoading] = useState(true);
+  const [selectedStudentIds, setSelectedStudentIds] = useState<string[]>([]); 
+  const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
   useEffect(() => {
@@ -168,7 +168,22 @@ function App() {
   return (
     <>
       <section id="center">
-        <Table striped bordered hover size="lg" responsive="lg" className='tableClass'>
+        <h2 style={{marginTop: '50px',
+          marginBottom: '10px',
+          textAlign: 'center',
+          fontSize: '28px',
+          fontWeight: 'bold',
+          color: '#000'}}>
+            STUDENTS LIST
+        </h2>
+        <Table
+          striped
+          bordered
+          hover
+          size="lg"
+          responsive="lg"
+          className="tableClass"
+        >
           <thead>
             <tr>
               <th>Select</th>

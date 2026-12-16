@@ -184,14 +184,43 @@
 }
 
 .tableClass {
-  margin-top: 100px;
+  margin-top: 20px;
+  width: 900px !important;
+  max-width: 95vw;
+  border-collapse: collapse !important;
+  border: 2px solid #000 !important;
+  table-layout: auto;
+  font-size: 18px;
 }
+
+/* Black borders for all cells */
+.tableClass th,
+.tableClass td {
+  border: 2px solid #000 !important;
+  padding: 16px 22px !important;
+  text-align: center;
+}
+
+/* Table header */
+.tableClass thead th {
+  background-color: #e9ecef !important;
+  color: #000;
+  font-weight: 700;
+  font-size: 19px;
+}
+
+/* Table body */
+.tableClass tbody td {
+  vertical-align: middle;
+}
+
 .btnGroupClass {
     display: flex;
     flex-direction: row;
 }
+
 .btnClass {
-  margin: 30px;
+  margin: 20px;
 }
 
 /*new style*/
@@ -199,15 +228,15 @@
 .studentForm {
   width: 100%;
   max-width: 600px;
-  margin-top: 30px;
+  margin-top: 20px;
   padding: 25px;
-  border: 1px solid #dee2e6;
+  border: 1px solid black;
   border-radius: 10px;
   background-color: #ffffff;
 }
 
 .studentForm h3 {
-  margin-bottom: 20px;
+  margin-bottom: 10px;
   font-size: 22px;
   font-weight: 600;
 }
@@ -219,10 +248,10 @@
 .studentForm .form-control {
   padding: 10px;
   border-radius: 7px;
+  border: 1px solid black;
 }
 
 .btnGroupClass {
   display: flex;
-  gap: 15px;
-  margin-top: 20px;
+  gap: 30px;
 }
