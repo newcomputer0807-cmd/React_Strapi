@@ -1,321 +1,465 @@
-import { useState, useEffect } from 'react'
-import Table from 'react-bootstrap/Table';
-import Button from 'react-bootstrap/Button';
-import Form from 'react-bootstrap/Form';
-import './App.css'
-import 'bootstrap/dist/css/bootstrap.min.css';
-import { addStudent, getStudents, updateStudent, deleteStudent } from './services/studentApi';
 
-interface Student {
-  documentId: string;
-  name: string;
-  age: number;
-  birthday: string;
-}
+import { useState, useEffect } from 'react';
+
+import Button from 'react-bootstrap/Button';
+import Alert from 'react-bootstrap/Alert';
+import Spinner from 'react-bootstrap/Spinner';
+
+import 'bootstrap/dist/css/bootstrap.min.css';
+import './App.css';
+
+import StudentTable from './components/StudentTable';
+import StudentForm from './components/StudentForm';
+import EmailModal from './components/EmailModal';
+
+import {
+  getStudents,
+  addStudent,
+  updateStudent,
+  deleteStudent,
+} from './api/studentApi';
+
+import { sendEmail } from './api/emailApi';
+
+import type { Student, StudentInput } from './types/student';
 
 function App() {
+
+  // ==============================
+  // STATES
+  // ==============================
+
   const [students, setStudents] = useState<Student[]>([]);
+  const [selectedIds, setSelectedIds] = useState<string[]>([]);
+
   const [name, setName] = useState('');
   const [age, setAge] = useState(0);
   const [birthday, setBirthday] = useState('');
-  const [selectedStudentIds, setSelectedStudentIds] = useState<string[]>([]); 
+  const [email, setEmail] = useState('');
+
+  const [subject, setSubject] = useState('');
+  const [body, setBody] = useState('');
+  const [files, setFiles] = useState<File[]>([]);
+
+  const [showEmailModal, setShowEmailModal] = useState(false);
+
   const [loading, setLoading] = useState(true);
+  const [isSaving, setIsSaving] = useState(false);
+  const [isSending, setIsSending] = useState(false);
+  const [isDeleting, setIsDeleting] = useState(false);
+
   const [error, setError] = useState('');
+  const [message, setMessage] = useState('');
+
+  // ==============================
+  // DERIVED DATA
+  // ==============================
+
+  const selectedStudents = students.filter(student =>
+    selectedIds.includes(student.documentId)
+  );
+
+  // ==============================
+  // COMMON FUNCTIONS
+  // ==============================
+
+  const refreshStudents = async () => {
+    const result = await getStudents();
+    setStudents(result.data ?? []);
+  };
+
+  const resetStudentForm = () => {
+    setName('');
+    setAge(0);
+    setBirthday('');
+    setEmail('');
+  };
+
+  const resetEmailForm = () => {
+    setSubject('');
+    setBody('');
+    setFiles([]);
+  };
+
+  const getErrorMessage = (err: unknown) =>
+    err instanceof Error
+      ? err.message
+      : 'An unexpected error occurred.';
+
+  // ==============================
+  // LOAD STUDENTS
+  // ==============================
 
   useEffect(() => {
-    async function loadStudents() {
+    const loadStudents = async () => {
       try {
-        const result = await getStudents();
-        setStudents(result.data);
+        await refreshStudents();
       } catch (err) {
-        if (err instanceof Error) {
-          setError(err.message);
-        } else {
-          setError('An unexpected error occurred');
-        }
+        setError(getErrorMessage(err));
       } finally {
         setLoading(false);
       }
-    }
+    };
+
     loadStudents();
-  }, [])
+  }, []);
 
-  const onAdd = async () => {
-    try {
-      if (!name.trim()) {
-        alert('Please enter student name.');
-        return;
-      }
-      if (!Number.isInteger(Number(age)) || Number(age) < 0) {
-        alert('Please enter valid age.');
-        return;
-      }
-      if (!birthday) {
-        alert('Please enter student birthday.');
-        return;
-      }
+  // ==============================
+  // SELECT STUDENTS
+  // ==============================
 
-      await addStudent({
-        name: name.trim(),
-        age: Number(age),
-        birthday: birthday,
-      });
+  const handleSelection = (
+    student: Student,
+    checked: boolean
+  ) => {
+    const newIds = checked
+      ? [...selectedIds, student.documentId]
+      : selectedIds.filter(id => id !== student.documentId);
 
-      const result = await getStudents();
-      setStudents(result.data);
+    setSelectedIds(newIds);
 
-      setName('');
-      setAge(0);
-      setBirthday('');
-
-      alert('Student added successfully!');
-
-    } catch (err) {
-      if (err instanceof Error) {
-        setError(err.message);
-      } else {
-        setError('An unexpected error occurred');
-      }
-    }
-  };
-
-  const onUpdate = async () => {
-    try {
-      if (selectedStudentIds.length !== 1) {
-        alert('Please select a student.');
-        return;
-      }
-
-      if (!name.trim()) {
-        alert('Please enter student name.');
-        return;
-      }
-
-      if (!Number.isInteger(Number(age)) || Number(age) < 0) {
-        alert('Please enter valid age.');
-        return;
-      }
-
-      if (!birthday) {
-        alert('Please enter student birthday.');
-        return;
-      }
-
-      const selectedStudentId = selectedStudentIds[0];
-      await updateStudent(selectedStudentId, {
-        name: name.trim(),
-        age: Number(age),
-        birthday: birthday,
-      });
-
-      const result = await getStudents();
-      setStudents(result.data);
-
-      setSelectedStudentIds([]);
-      setName('');
-      setAge(0);
-      setBirthday('');
-
-      alert('Student updated successfully!');
-
-    } catch (err) {
-      if (err instanceof Error) {
-        setError(err.message);
-        alert(err.message);
-      } else {
-        setError('An unexpected error occurred');
-      }
-    }
-  };
-
-  const onDelete = async () => {
-    try {
-      if (selectedStudentIds.length === 0) {
-        alert('please select student');
-        return;
-      }
-
-      const confirmDelete = window.confirm(
-        `Are you sure you want to delete ${selectedStudentIds.length} student(s)?`
+    if (newIds.length === 1) {
+      const selected = students.find(
+        s => s.documentId === newIds[0]
       );
 
-      if (!confirmDelete) {
-        return;
+      if (selected) {
+        setName(selected.name);
+        setAge(selected.age);
+        setBirthday(selected.birthday.slice(0, 10));
+        setEmail(selected.email);
+      }
+    } else {
+      resetStudentForm();
+    }
+  };
+
+  // ==============================
+  // VALIDATE STUDENT
+  // ==============================
+
+  const validateStudent = (): StudentInput | null => {
+    if (!name.trim()) {
+      setError('Please enter student name.');
+      return null;
+    }
+
+    if (!Number.isInteger(age) || age < 0) {
+      setError('Please enter a valid age.');
+      return null;
+    }
+
+    if (!birthday) {
+      setError('Please enter student birthday.');
+      return null;
+    }
+
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
+      setError('Please enter a valid student email.');
+      return null;
+    }
+
+    return {
+      name: name.trim(),
+      age,
+      birthday,
+      email: email.trim(),
+    };
+  };
+
+  // ==============================
+  // ADD / UPDATE STUDENT
+  // ==============================
+
+  const handleSaveStudent = async () => {
+    const studentData = validateStudent();
+
+    if (!studentData) return;
+
+    setError('');
+    setMessage('');
+    setIsSaving(true);
+
+    try {
+      if (selectedIds.length === 1) {
+        await updateStudent(selectedIds[0], studentData);
+        setMessage('Student updated successfully!');
+      } else {
+        await addStudent(studentData);
+        setMessage('Student added successfully!');
       }
 
-      for (const id of selectedStudentIds) {
+      await refreshStudents();
+
+      setSelectedIds([]);
+      resetStudentForm();
+
+    } catch (err) {
+      setError(getErrorMessage(err));
+    } finally {
+      setIsSaving(false);
+    }
+  };
+
+  // ==============================
+  // DELETE STUDENTS
+  // ==============================
+
+  const handleDelete = async () => {
+    if (selectedIds.length === 0) {
+      setError('Please select at least one student.');
+      return;
+    }
+
+    if (!window.confirm(
+      `Delete ${selectedIds.length} student(s)?`
+    )) return;
+
+    setError('');
+    setMessage('');
+    setIsDeleting(true);
+
+    try {
+      for (const id of selectedIds) {
         await deleteStudent(id);
       }
 
-      const result = await getStudents();
-      setStudents(result.data);
+      await refreshStudents();
 
-      setSelectedStudentIds([]);
-      setName('');
-      setAge(0);
-      setBirthday('');
-      alert('Student deleted successfully!');
+      setSelectedIds([]);
+      resetStudentForm();
+
+      setMessage('Student(s) deleted successfully!');
+
     } catch (err) {
-      if (err instanceof Error) {
-        setError(err.message);
-        alert(err.message);
-      } else {
-        setError('An unexpected error occurred');
-      }
+      setError(getErrorMessage(err));
+    } finally {
+      setIsDeleting(false);
     }
   };
 
+  // ==============================
+  // OPEN EMAIL MODAL
+  // ==============================
+
+  const openEmailModal = () => {
+    if (selectedStudents.length === 0) {
+      setError('Please select at least one student.');
+      return;
+    }
+
+    setError('');
+    setMessage('');
+    setShowEmailModal(true);
+  };
+
+  // ==============================
+  // SEND EMAIL
+  // ==============================
+
+  const handleSendEmail = async () => {
+
+    if (!subject.trim()) {
+      setMessage('Please enter email subject.');
+      return;
+    }
+
+    if (!body.trim()) {
+      setMessage('Please enter email message.');
+      return;
+    }
+
+    const invalidStudents = selectedStudents.filter(
+      student =>
+        !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(student.email || '')
+    );
+
+    if (invalidStudents.length > 0) {
+      setMessage(
+        'Invalid email address: ' +
+        invalidStudents.map(s => s.name).join(', ')
+      );
+      return;
+    }
+
+    if (!window.confirm(
+      `Send email to ${selectedStudents.length} student(s)?`
+    )) return;
+
+    setIsSending(true);
+    setMessage('');
+
+    let successCount = 0;
+    const failedRecipients: string[] = [];
+
+    try {
+      // Send individual emails
+      for (const student of selectedStudents) {
+        try {
+          await sendEmail({
+            to: student.email,
+            subject: subject.trim(),
+            body: body.trim(),
+            files,
+          });
+
+          successCount++;
+
+        } catch (err) {
+          failedRecipients.push(student.email);
+          console.error(
+            `Email failed for ${student.email}:`,
+            err
+          );
+        }
+      }
+
+      if (failedRecipients.length === 0) {
+        setShowEmailModal(false);
+        resetEmailForm();
+
+        setMessage(
+          `Successfully sent ${successCount} email(s)!`
+        );
+
+      } else {
+        setMessage(
+          `Sent: ${successCount}. Failed: ${failedRecipients.length}.`
+        );
+      }
+
+    } finally {
+      setIsSending(false);
+    }
+  };
+
+  // ==============================
+  // RENDER
+  // ==============================
+
   return (
-    <>
-      <section id="center">
-        <h2 style={{marginTop: '50px',
-          marginBottom: '10px',
-          textAlign: 'center',
-          fontSize: '28px',
-          fontWeight: 'bold',
-          color: '#000'}}>
-            STUDENTS LIST
-        </h2>
-        <Table
-          striped
-          bordered
-          hover
-          size="lg"
-          responsive="lg"
-          className="tableClass"
+    <section id="center">
+
+      <h2 className="pageTitle">
+        STUDENTS LIST
+      </h2>
+
+      {error && (
+        <Alert
+          variant="danger"
+          dismissible
+          onClose={() => setError('')}
         >
-          <thead>
-            <tr>
-              <th>Select</th>
-              <th>Name</th>
-              <th>Age</th>
-              <th>Birthday</th>
-            </tr>
-          </thead>
-          <tbody>
-            {students.map((student) =>
-              <tr
-                key={student.documentId}
-                className={
-                  selectedStudentIds.includes(student.documentId)
-                    ? 'table-primary'
-                    : ''
-                }
-              >
-                <td>
-                  <input
-                    type='checkbox'
-                    checked={selectedStudentIds.includes(student.documentId)}
-                    onChange={(e) => {
-                      let newSelectedIds: string[];
+          {error}
+        </Alert>
+      )}
 
-                      if (e.target.checked) {
-                        newSelectedIds = [
-                          ...selectedStudentIds,
-                          student.documentId
-                        ];
-                      } else {
-                        newSelectedIds = selectedStudentIds.filter(
-                          id => id !== student.documentId
-                        );
-                      }
+      {message && !showEmailModal && (
+        <Alert
+          variant="success"
+          dismissible
+          onClose={() => setMessage('')}
+        >
+          {message}
+        </Alert>
+      )}
 
-                      setSelectedStudentIds(newSelectedIds);
+      {/* STUDENT TABLE */}
 
-                      if (newSelectedIds.length === 1) {
-                        const selectedStudent = students.find(
-                          s => s.documentId === newSelectedIds[0]
-                        );
-
-                        if (selectedStudent) {
-                          setName(selectedStudent.name);
-                          setAge(selectedStudent.age);
-                          setBirthday(selectedStudent.birthday.slice(0, 10));
-                        }
-                      } else {
-                        setName('');
-                        setAge(0);
-                        setBirthday('');
-                      }
-
-                    }}
-                  />
-                </td>
-                <td>{student.name}</td>
-                <td>{student.age}</td>
-                <td>{student.birthday.slice(0, 10)}</td>
-              </tr>
-            )
-            }
-          </tbody>
-        </Table>
-
-        <div className="studentForm">
-          <h3>
-            {selectedStudentIds.length === 1
-              ? 'Upgrade Student Information'
-              : selectedStudentIds.length > 1
-                ? 'Multiple Students Selected'
-                : 'Add New Student'}
-          </h3>
-          <Form>
-            <Form.Group className="mb-3">
-              <Form.Label>Student Name</Form.Label>
-              <Form.Control
-                type="text"
-                placeholder="Enter student name"
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-              />
-            </Form.Group>
-            <div className="row">
-              <div className="col-md-6">
-                <Form.Group className="mb-3">
-                  <Form.Label>Age</Form.Label>
-                  <Form.Control
-                    type="number"
-                    placeholder="Enter student age"
-                    value={age}
-                    onChange={(e) => setAge(Number(e.target.value))}
-                  />
-                </Form.Group>
-              </div>
-              <div className="col-md-6">
-                <Form.Group className="mb-3">
-                  <Form.Label>Birthday</Form.Label>
-                  <Form.Control
-                    type="date"
-                    value={birthday}
-                    onChange={(e) => setBirthday(e.target.value)}
-                  />
-                </Form.Group>
-              </div>
-            </div>
-          </Form>
+      {loading ? (
+        <div className="text-center my-5">
+          <Spinner animation="border" />
+          <p>Loading students...</p>
         </div>
+      ) : (
+        <StudentTable
+          students={students}
+          selectedIds={selectedIds}
+          onSelectionChange={handleSelection}
+        />
+      )}
 
-        <div className='btnGroupClass'>
-          <Button
-            variant="outline-primary"
-            className='btnClass'
-            disabled={selectedStudentIds.length > 1}
-            onClick={selectedStudentIds.length === 1 ? onUpdate : onAdd}
-          >
-            {selectedStudentIds.length > 1 ? "Select one to upgrade"
-              : selectedStudentIds.length === 1
-                ? "Upgrade"
-                : "Add"}
-          </Button>
-          <Button
-            variant="outline-danger"
-            className='btnClass'
-            onClick={onDelete}>
-            Delete ({selectedStudentIds.length})
-          </Button>
-        </div>
-      </section>
-    </>
-  )
+      {/* STUDENT FORM */}
+
+      <StudentForm
+        name={name}
+        age={age}
+        birthday={birthday}
+        email={email}
+        selectedCount={selectedIds.length}
+        setName={setName}
+        setAge={setAge}
+        setBirthday={setBirthday}
+        setEmail={setEmail}
+      />
+
+      {/* MAIN BUTTONS */}
+
+      <div className="btnGroupClass">
+
+        <Button
+          variant="outline-primary"
+          className="btnClass"
+          disabled={
+            selectedIds.length > 1 ||
+            isSaving ||
+            isDeleting ||
+            loading
+          }
+          onClick={handleSaveStudent}
+        >
+          {isSaving
+            ? 'Saving...'
+            : selectedIds.length === 1
+              ? 'Upgrade'
+              : 'Add'}
+        </Button>
+
+        <Button
+          variant="outline-success"
+          className="btnClass"
+          disabled={selectedIds.length === 0 || loading}
+          onClick={openEmailModal}
+        >
+          Send ({selectedIds.length})
+        </Button>
+
+        <Button
+          variant="outline-danger"
+          className="btnClass"
+          disabled={
+            selectedIds.length === 0 ||
+            isDeleting ||
+            loading
+          }
+          onClick={handleDelete}
+        >
+          {isDeleting
+            ? 'Deleting...'
+            : `Delete (${selectedIds.length})`}
+        </Button>
+
+      </div>
+
+      {/* EMAIL MODAL */}
+
+      <EmailModal
+        show={showEmailModal}
+        students={selectedStudents}
+        subject={subject}
+        body={body}
+        files={files}
+        message={message}
+        isSending={isSending}
+        onSubjectChange={setSubject}
+        onBodyChange={setBody}
+        onFilesChange={setFiles}
+        onSend={handleSendEmail}
+        onClose={() => setShowEmailModal(false)}
+      />
+
+    </section>
+  );
 }
 
-export default App
+export default App;
