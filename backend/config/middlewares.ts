@@ -10,7 +10,29 @@ const config: Core.Config.Middlewares = [
     },
   },
   'strapi::security',
-  'strapi::cors',
+  {
+  name: 'strapi::cors',
+  config: {
+    origin: [
+      'http://127.0.0.1:5173',
+      'http://localhost:5173',
+    ],
+    headers: [
+      'Content-Type',
+      'Authorization',
+      'Origin',
+      'Accept',
+    ],
+    methods: [
+      'GET',
+      'POST',
+      'PUT',
+      'PATCH',
+      'DELETE',
+      'OPTIONS',
+    ],
+  },
+  },
   'strapi::poweredBy',
   'strapi::query',
   'strapi::session',
