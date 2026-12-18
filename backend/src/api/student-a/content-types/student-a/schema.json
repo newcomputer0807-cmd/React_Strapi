@@ -1,0 +1,27 @@
+{
+  "kind": "collectionType",
+  "collectionName": "students_b",
+  "info": {
+    "singularName": "student-a",
+    "pluralName": "students-b",
+    "displayName": "Student"
+  },
+  "options": {
+    "draftAndPublish": true
+  },
+  "pluginOptions": {},
+  "attributes": {
+    "name": {
+      "type": "string"
+    },
+    "age": {
+      "type": "integer"
+    },
+    "birthday": {
+      "type": "date"
+    },
+    "email": {
+      "type": "email"
+    }
+  }
+}
