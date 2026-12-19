@@ -1,9 +1,10 @@
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 
 import Button from 'react-bootstrap/Button';
 import Alert from 'react-bootstrap/Alert';
 import Spinner from 'react-bootstrap/Spinner';
+import Form from 'react-bootstrap/Form';
 
 import 'bootstrap/dist/css/bootstrap.min.css';
 import './App.css';
@@ -31,6 +32,19 @@ function App() {
 
   const [students, setStudents] = useState<Student[]>([]);
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
+  // Search
+  const [searchTerm, setSearchTerm] = useState('');
+
+  // Sorting
+  type SortField = 'name' | 'age' | 'birthday' | 'email';
+
+  const [sortBy, setSortBy] = useState<SortField>('name');
+  const [sortDirection, setSortDirection] =
+    useState<'asc' | 'desc'>('asc');
+
+  // Pagination
+  const [currentPage, setCurrentPage] = useState(1);
+  const [pageSize, setPageSize] = useState(5);
 
   const [name, setName] = useState('');
   const [age, setAge] = useState(0);
@@ -58,6 +72,77 @@ function App() {
   const selectedStudents = students.filter(student =>
     selectedIds.includes(student.documentId)
   );
+  // ==============================
+// SEARCH
+// ==============================
+
+  const filteredStudents = useMemo(() => {
+    const keyword = searchTerm.trim().toLowerCase();
+
+      return students.filter(student => {
+        return (
+          student.name.toLowerCase().includes(keyword) ||
+          student.email.toLowerCase().includes(keyword) ||
+          String(student.age).includes(keyword) ||
+          student.birthday.toLowerCase().includes(keyword)
+        );
+    });
+  }, [students, searchTerm]);
+
+  // ==============================
+  // SORTING
+  // ==============================
+
+  const sortedStudents = useMemo(() => {
+    return [...filteredStudents].sort((a, b) => {
+      let comparison = 0;
+
+      switch (sortBy) {
+        case 'name':
+        case 'email':
+          comparison = a[sortBy].localeCompare(b[sortBy]);
+          break;
+
+        case 'age':
+          comparison = a.age - b.age;
+          break;
+
+        case 'birthday':
+          comparison =
+            Date.parse(a.birthday) - Date.parse(b.birthday);
+          break;
+      }
+
+      return sortDirection === 'asc'
+        ? comparison
+        : -comparison;
+    });
+  }, [filteredStudents, sortBy, sortDirection]);
+
+  // ==============================
+  // PAGINATION
+  // ==============================
+
+  const totalPages = Math.max(
+    1,
+    Math.ceil(sortedStudents.length / pageSize)
+  );
+
+  const paginatedStudents = useMemo(() => {
+    const startIndex = (currentPage - 1) * pageSize;
+
+    return sortedStudents.slice(
+      startIndex,
+      startIndex + pageSize
+    );
+  }, [sortedStudents, currentPage, pageSize]);
+
+  // Keep current page valid when records are deleted
+  useEffect(() => {
+    setCurrentPage(previous =>
+      Math.min(previous, totalPages)
+    );
+  }, [totalPages]);
 
   // ==============================
   // COMMON FUNCTIONS
@@ -365,6 +450,78 @@ function App() {
       )}
 
       {/* STUDENT TABLE */}
+      {/* SEARCH AND SORT CONTROLS */}
+
+      <div className="row g-3 mb-3">
+
+        {/* SEARCH */}
+
+        <div className="col-md-5">
+          <Form.Control
+            type="search"
+            placeholder="Search name, email, age or birthday..."
+            value={searchTerm}
+            onChange={e => {
+              setSearchTerm(e.target.value);
+              setCurrentPage(1);
+            }}
+          />
+        </div>
+
+        {/* SORT FIELD */}
+
+        <div className="col-md-3">
+          <Form.Select
+            value={sortBy}
+            onChange={e => {
+              setSortBy(e.target.value as SortField);
+              setCurrentPage(1);
+            }}
+          >
+            <option value="name">Sort by Name</option>
+            <option value="age">Sort by Age</option>
+            <option value="birthday">Sort by Birthday</option>
+            <option value="email">Sort by Email</option>
+          </Form.Select>
+        </div>
+
+        {/* SORT DIRECTION */}
+
+        <div className="col-md-2">
+          <Button
+            variant="outline-secondary"
+            className="w-100"
+            onClick={() => {
+              setSortDirection(previous =>
+                previous === 'asc' ? 'desc' : 'asc'
+              );
+              setCurrentPage(1);
+            }}
+          >
+            {sortDirection === 'asc'
+              ? 'Ascending ↑'
+              : 'Descending ↓'}
+          </Button>
+        </div>
+
+        {/* PAGE SIZE */}
+
+        <div className="col-md-2">
+          <Form.Select
+            value={pageSize}
+            onChange={e => {
+              setPageSize(Number(e.target.value));
+              setCurrentPage(1);
+            }}
+          >
+            <option value={5}>5 / page</option>
+            <option value={10}>10 / page</option>
+            <option value={20}>20 / page</option>
+            <option value={50}>50 / page</option>
+          </Form.Select>
+        </div>
+
+      </div>
 
       {loading ? (
         <div className="text-center my-5">
@@ -373,12 +530,72 @@ function App() {
         </div>
       ) : (
         <StudentTable
-          students={students}
+          students={paginatedStudents}
           selectedIds={selectedIds}
           onSelectionChange={handleSelection}
         />
       )}
+      
+      {/* PAGINATION */}
 
+      {!loading && (
+        <div className="d-flex flex-wrap justify-content-between align-items-center gap-3 my-3">
+
+          <span>
+            Showing {
+              sortedStudents.length === 0
+                ? 0
+                : (currentPage - 1) * pageSize + 1
+            } - {
+              Math.min(currentPage * pageSize, sortedStudents.length)
+            } of {sortedStudents.length} students
+          </span>
+
+          <div className="d-flex flex-wrap gap-1">
+
+            <Button
+              variant="outline-primary"
+              size="sm"
+              disabled={currentPage === 1}
+              onClick={() =>
+                setCurrentPage(previous => previous - 1)
+              }
+            >
+              Previous
+            </Button>
+
+            {Array.from(
+              { length: totalPages },
+              (_, index) => index + 1
+            ).map(page => (
+              <Button
+                key={page}
+                variant={
+                  currentPage === page
+                    ? 'primary'
+                    : 'outline-primary'
+                }
+                size="sm"
+                onClick={() => setCurrentPage(page)}
+              >
+                {page}
+              </Button>
+            ))}
+
+            <Button
+              variant="outline-primary"
+              size="sm"
+              disabled={currentPage === totalPages}
+              onClick={() =>
+                setCurrentPage(previous => previous + 1)
+              }
+            >
+              Next
+            </Button>
+
+          </div>
+        </div>
+      )}
       {/* STUDENT FORM */}
 
       <StudentForm
