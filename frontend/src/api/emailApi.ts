@@ -1,13 +1,6 @@
 
 import { apiRequest } from './client';
-import type { EmailInput } from '../types/student';
-
-interface EmailResponse {
-  success: boolean;
-  message: string;
-  attachmentCount: number;
-  attachments: string[];
-}
+import type { EmailInput, EmailResponse } from '../types/student';
 
 export async function sendEmail(
   email: EmailInput

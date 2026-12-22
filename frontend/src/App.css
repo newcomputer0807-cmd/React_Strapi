@@ -1,4 +1,3 @@
-
 .pageTitle {
   margin: 50px 0 30px;
   text-align: center;
@@ -43,9 +42,37 @@
   --bs-table-border-color: #000;
 }
 
-.tableClass > thead > tr > th,
-.tableClass > tbody > tr > td {
+.tableClass>thead>tr>th,
+.tableClass>tbody>tr>td {
   border: 1px solid #000 !important;
   text-align: center;
   vertical-align: middle;
+}
+
+.studentControls {
+  width: 80%;
+  margin: 25px auto;
+  display: grid;
+  grid-template-columns: 2fr 1fr 1fr 1fr;
+  gap: 15px;
+  align-items: end;
+}
+
+.paginationContainer {
+  width: 80%;
+  margin: 20px auto;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+@media (max-width: 768px) {
+  .studentControls {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .paginationContainer {
+    flex-direction: column;
+  }
 }

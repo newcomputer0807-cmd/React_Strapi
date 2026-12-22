@@ -1,113 +1,81 @@
 
 import { apiRequest } from './client';
-import type { Student, StudentInput } from '../types/student';
+import type {
+  StudentInput, StudentListResponse,
+  StudentResponse, StudentQuery
+} from '../types/student';
 
 const STUDENTS_ENDPOINT = '/api/students-b';
 
-// Sorting options
-export type StudentSortField =
-  | 'name'
-  | 'age'
-  | 'birthday'
-  | 'email';
-
-export type SortOrder = 'asc' | 'desc';
-
-// Search and pagination parameters
-export interface StudentQuery {
-  search?: string;
-  sortBy?: StudentSortField;
-  sortOrder?: SortOrder;
-  page?: number;
-  pageSize?: number;
-}
-
-// Strapi pagination information
-export interface PaginationMeta {
-  page: number;
-  pageSize: number;
-  pageCount: number;
-  total: number;
-}
-
-// Student list response
-export interface StudentListResponse {
-  data: Student[];
-  meta: {
-    pagination: PaginationMeta;
-  };
-}
-
-interface StudentResponse {
-  data: Student;
-}
-
-// GET: Retrieve students with search, sorting and pagination
 export async function getStudents(
-  options: StudentQuery = {}
+  options: StudentQuery = {},
+  signal?: AbortSignal
 ): Promise<StudentListResponse> {
-
   const query = new URLSearchParams();
 
-  // SEARCH
-  if (options.search?.trim()) {
-    const keyword = options.search.trim();
+  const search = options.search?.trim();
+  const sortBy = options.sortBy ?? 'name';
+  const sortOrder = options.sortOrder ?? 'asc';
 
+  const page = Math.max(
+    1,
+    Math.floor(options.page ?? 1)
+  );
+
+  const pageSize = Math.min(
+    100,
+    Math.max(1, Math.floor(options.pageSize ?? 10))
+  );
+
+  // SERVER-SIDE SEARCH
+  if (search) {
     query.set(
       'filters[$or][0][name][$containsi]',
-      keyword
+      search
     );
 
     query.set(
       'filters[$or][1][email][$containsi]',
-      keyword
+      search
     );
   }
 
-  // SORTING
-  if (options.sortBy) {
-    const order = options.sortOrder ?? 'asc';
+  // SERVER-SIDE SORTING
+  query.set(
+    'sort[0]',
+    `${sortBy}:${sortOrder}`
+  );
 
-    query.set(
-      'sort',
-      `${options.sortBy}:${order}`
-    );
-  }
+  query.set(
+    'sort[1]',
+    'id:asc'
+  );
 
-  // PAGINATION
-  if (options.page !== undefined) {
-    query.set('pagination[page]', String(options.page));
-  }
+  // SERVER-SIDE PAGINATION
+  query.set('pagination[page]', String(page));
 
-  if (options.pageSize !== undefined) {
-    query.set(
-      'pagination[pageSize]',
-      String(options.pageSize)
-    );
-  }
+  query.set(
+    'pagination[pageSize]',
+    String(pageSize)
+  );
 
-  const queryString = query.toString();
-
-  const endpoint = queryString
-    ? `${STUDENTS_ENDPOINT}?${queryString}`
-    : STUDENTS_ENDPOINT;
-
-  return apiRequest<StudentListResponse>(endpoint);
+  return apiRequest<StudentListResponse>(
+    `${STUDENTS_ENDPOINT}?${query.toString()}`,
+    { signal }
+  );
 }
 
-// GET: Retrieve one student
 export async function getStudent(
   id: string
 ): Promise<StudentResponse> {
-
   return apiRequest<StudentResponse>(
     `${STUDENTS_ENDPOINT}/${encodeURIComponent(id)}`
   );
 }
 
-// POST: Add student
-export async function addStudent(student: StudentInput) {
-
+export async function addStudent(
+  student: StudentInput
+): Promise<StudentResponse> {
   return apiRequest<StudentResponse>(
     STUDENTS_ENDPOINT,
     {
@@ -117,12 +85,10 @@ export async function addStudent(student: StudentInput) {
   );
 }
 
-// PUT: Update student
 export async function updateStudent(
   id: string,
   student: StudentInput
-) {
-
+): Promise<StudentResponse> {
   return apiRequest<StudentResponse>(
     `${STUDENTS_ENDPOINT}/${encodeURIComponent(id)}`,
     {
@@ -132,11 +98,9 @@ export async function updateStudent(
   );
 }
 
-// DELETE: Delete student
 export async function deleteStudent(
   id: string
 ): Promise<boolean> {
-
   await apiRequest(
     `${STUDENTS_ENDPOINT}/${encodeURIComponent(id)}`,
     {

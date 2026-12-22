@@ -2,19 +2,13 @@
 import Table from 'react-bootstrap/Table';
 import Form from 'react-bootstrap/Form';
 
-import type { Student } from '../types/student';
-
-interface Props {
-  students: Student[];
-  selectedIds: string[];
-  onSelectionChange: (student: Student, checked: boolean) => void;
-}
+import type { StudentTableProps } from '../types/student';
 
 export default function StudentTable({
   students,
   selectedIds,
   onSelectionChange,
-}: Props) {
+}: StudentTableProps) {
   return (
     <Table
       striped

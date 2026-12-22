@@ -1,19 +1,6 @@
 
 import Form from 'react-bootstrap/Form';
-
-interface Props {
-  name: string;
-  age: number;
-  birthday: string;
-  email: string;
-
-  selectedCount: number;
-
-  setName: (value: string) => void;
-  setAge: (value: number) => void;
-  setBirthday: (value: string) => void;
-  setEmail: (value: string) => void;
-}
+import type { StudentFormProps } from '../types/student';
 
 export default function StudentForm({
   name,
@@ -25,7 +12,7 @@ export default function StudentForm({
   setAge,
   setBirthday,
   setEmail,
-}: Props) {
+}: StudentFormProps) {
   return (
     <div className="studentForm">
       <h3>
