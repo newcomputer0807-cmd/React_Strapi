@@ -124,3 +124,18 @@ export interface StudentPaginationProps {
   loading: boolean;
   onPageChange: (p: number) => void;
 }
+
+export interface StudentActionsProps {
+  selectedCount: number;
+  loading: boolean;
+  isSaving: boolean;
+  isDeleting: boolean;
+
+  canSave: boolean;
+  canEmail: boolean;
+  canDelete: boolean;
+
+  onSave: () => void;
+  onEmail: () => void;
+  onDelete: () => void;
+}

@@ -110,3 +110,14 @@ export async function deleteStudent(
 
   return true;
 }
+
+
+export interface StudentActionsProps {
+  selectedCount: number;
+  loading: boolean;
+  isSaving: boolean;
+  isDeleting: boolean;
+  onSave: () => void;
+  onEmail: () => void;
+  onDelete: () => void;
+}

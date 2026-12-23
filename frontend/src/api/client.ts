@@ -1,7 +1,15 @@
 
 const API_BASE_URL = (
-  import.meta.env.VITE_API_URL || 'http://localhost:1337'
+  import.meta.env.VITE_API_URL || 'http://127.0.0.1:1337'
 ).replace(/\/+$/, '');
+
+let accessToken: string | null = null;
+
+// Keep the access token in memory only.
+export function setAccessToken(token: string | null) {
+  accessToken = token;
+}
+
 
 export class ApiError extends Error {
   public status: number;
@@ -13,14 +21,17 @@ export class ApiError extends Error {
   }
 }
 
+
 export async function apiRequest<T>(
   endpoint: string,
   options: RequestInit = {}
 ): Promise<T> {
   const headers = new Headers(options.headers);
 
-  // Don't set Content-Type for FormData.
-  // The browser must generate its multipart boundary.
+  if (accessToken) {
+    headers.set('Authorization', `Bearer ${accessToken}`);
+  }
+
   if (
     options.body &&
     !(options.body instanceof FormData) &&
@@ -34,6 +45,7 @@ export async function apiRequest<T>(
     {
       ...options,
       headers,
+      credentials: 'include',
     }
   );
 

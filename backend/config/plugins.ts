@@ -24,14 +24,25 @@ const deniedTypes = [
 ];
 
 const config = ({ env }: Core.Config.Shared.ConfigParams): Core.Config.Plugin => ({
+
   'users-permissions': {
     config: {
       jwtManagement: 'refresh',
       sessions: {
+        accessTokenLifespan: 600,
+        maxRefreshTokenLifespan: 2592000,
+        idleRefreshTokenLifespan: 1209600,
         httpOnly: true,
+        cookie: {
+          name: 'strapi_up_refresh',
+          sameSite: 'lax',
+          path: '/',
+          secure: env.bool('COOKIE_SECURE', false),
+        },
       },
     },
   },
+
   upload: {
     config: {
       security: {

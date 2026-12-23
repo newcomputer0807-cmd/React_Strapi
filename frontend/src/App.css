@@ -76,3 +76,24 @@
     flex-direction: column;
   }
 }
+
+
+.loginContainer {
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background: #f5f6fa;
+}
+
+.loginCard {
+  width: 100%;
+  max-width: 440px;
+  border-radius: 12px;
+  border: 1px solid #ddd;
+}
+
+.loginCard h2 {
+  font-weight: 700;
+  font-size: 26px;
+}

@@ -1,0 +1,118 @@
+
+import { useState } from 'react';
+import {
+    Navigate,
+    Outlet,
+    useLocation,
+    useNavigate,
+} from 'react-router-dom';
+
+import {
+    Alert,
+    Button,
+    Container,
+    Navbar,
+    Spinner,
+} from 'react-bootstrap';
+
+import { useAuth } from '../context/AuthContext';
+
+interface Props {
+    allowedRoles?: string[];
+}
+
+export default function ProtectedRoute({
+    allowedRoles,
+}: Props) {
+    const {
+        user,
+        isAuthenticated,
+        isLoading,
+        logout,
+    } = useAuth();
+
+    const location = useLocation();
+    const navigate = useNavigate();
+
+    const [isLoggingOut, setIsLoggingOut] = useState(false);
+    const [logoutError, setLogoutError] = useState('');
+
+    const handleLogout = async () => {
+        setIsLoggingOut(true);
+        setLogoutError('');
+
+        try {
+            await logout();
+        } catch {
+            setLogoutError('The server logout failed. Your local session has ended.');
+        } finally {
+            navigate('/login', { replace: true });
+            setIsLoggingOut(false);
+        }
+    };
+
+    if (isLoading) {
+        return (
+            <div className="text-center my-5">
+                <Spinner animation="border" />
+                <p>Checking authentication...</p>
+            </div>
+        );
+    }
+
+    if (!isAuthenticated) {
+        return (
+            <Navigate
+                to="/login"
+                replace
+                state={{ from: location }}
+            />
+        );
+    }
+
+    if (
+        allowedRoles &&
+        (!user?.role ||
+            !allowedRoles.includes(user.role.name))
+    ) {
+        return <Navigate to="/forbidden" replace />;
+    }
+
+    return (
+        <>
+            <Navbar bg="dark" variant="dark" className="px-3">
+                <Container fluid>
+                    <Navbar.Brand>
+                        Student Management
+                    </Navbar.Brand>
+
+                    <div className="d-flex align-items-center gap-3 text-white">
+                        <div className="text-end">
+                            <div>{user?.username}</div>
+                            <small className="text-white-50">
+                                {user?.role?.name ?? 'Role unavailable'}
+                            </small>
+                        </div>
+
+                        <Button
+                            variant="outline-light"
+                            size="sm"
+                            disabled={isLoggingOut}
+                            onClick={handleLogout}
+                        >
+                            {isLoggingOut ? 'Signing out...' : 'Logout'}
+                        </Button>
+                    </div>
+                </Container>
+            </Navbar>
+
+            {logoutError && (
+                <Alert variant="warning" className="m-3">
+                    {logoutError}
+                </Alert>
+            )}
+
+            <Outlet />
+        </>
+    );
+}
