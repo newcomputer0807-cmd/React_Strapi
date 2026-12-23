@@ -58,6 +58,37 @@ function escapeHtml(value: string): string {
 export default {
   async send(ctx: any) {
     try {
+      const authenticatedUser = ctx.state.user;
+
+      if (!authenticatedUser) {
+        return ctx.unauthorized('Authentication required.');
+      }
+
+      const user = await strapi.db
+        .query('plugin::users-permissions.user')
+        .findOne({
+          where: {
+            id: authenticatedUser.id,
+          },
+          populate: {
+            role: true,
+          },
+        });
+
+      const allowedRoles = [
+        'Administrator',
+        'Editor',
+      ];
+
+      if (
+        !user?.role ||
+        !allowedRoles.includes(user.role.name)
+      ) {
+        return ctx.forbidden(
+          'You do not have permission to send emails.'
+        );
+      }
+
       const { to, subject, body } = ctx.request.body || {};
 
       // 1. Validate required fields
@@ -124,7 +155,7 @@ export default {
         'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
         'text/plain',
       ];
-      
+
       // 6. Convert uploaded files into email attachments
       const attachments: Array<{
         filename: string;
@@ -174,7 +205,7 @@ export default {
       const student = await strapi
         .documents('api::student-a.student-a')
         .findFirst();
-        
+
 
       // 8. Prepare email content
       const safeSubject = escapeHtml(subject.trim());
