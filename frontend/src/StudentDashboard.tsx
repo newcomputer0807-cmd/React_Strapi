@@ -27,7 +27,7 @@ export default function StudentDashboard() {
     <header className="directory-title">
       <h1>Student directory</h1>
       <div className="directory-summary" role="status">
-        <span>{manager.loading ? 'Loading…' : `${manager.pagination.total} records`}</span>
+        <span>{manager.loading ? 'Loading…' : `${manager.pagination.total} ${manager.pagination.total === 1 ? 'record' : 'records'}`}</span>
         <span>{manager.selectedIds.length} selected</span>
       </div>
     </header>
