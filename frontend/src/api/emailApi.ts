@@ -1,6 +1,6 @@
 
 import { apiRequest } from './client';
-import type { EmailInput, EmailResponse } from '../types/student';
+import type { EmailInput, EmailResponse } from '../types';
 
 export async function sendEmail(
   email: EmailInput

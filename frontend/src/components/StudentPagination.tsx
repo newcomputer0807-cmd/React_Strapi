@@ -1,5 +1,5 @@
 import Pagination from 'react-bootstrap/Pagination';
-import type { StudentPaginationProps } from '../types/student';
+import type { StudentPaginationProps } from '../types';
 
 export default function StudentPagination({
     page,

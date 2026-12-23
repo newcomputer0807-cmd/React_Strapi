@@ -15,15 +15,13 @@ import {
     Spinner,
 } from 'react-bootstrap';
 
-import { useAuth } from '../context/AuthContext';
+import { useAuth } from '../context/useAuth';
 
-interface Props {
-    allowedRoles?: string[];
-}
+import type { ProtectedRouteProps } from '../types';
 
 export default function ProtectedRoute({
     allowedRoles,
-}: Props) {
+}: ProtectedRouteProps) {
     const {
         user,
         isAuthenticated,

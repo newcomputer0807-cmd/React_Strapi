@@ -13,10 +13,11 @@ const config: Core.Config.Middlewares = [
   {
     name: 'strapi::cors',
     config: {
-      origin: [
-        'http://127.0.0.1:5173',
-        'http://localhost:5173',
-      ],
+      origin: process.env.FRONTEND_ORIGINS
+        ? process.env.FRONTEND_ORIGINS.split(',').map(origin => origin.trim()).filter(Boolean)
+        : process.env.NODE_ENV === 'production'
+          ? []
+          : ['http://127.0.0.1:5173', 'http://localhost:5173'],
       credentials: true,
       headers: [
         'Content-Type',

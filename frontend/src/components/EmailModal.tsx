@@ -7,23 +7,7 @@ import Button from 'react-bootstrap/Button';
 import Spinner from 'react-bootstrap/Spinner';
 import Alert from 'react-bootstrap/Alert';
 
-import type { Student } from '../types/student';
-
-interface Props {
-  show: boolean;
-  students: Student[];
-  subject: string;
-  body: string;
-  files: File[];
-  message: string;
-  isSending: boolean;
-
-  onSubjectChange: (value: string) => void;
-  onBodyChange: (value: string) => void;
-  onFilesChange: (files: File[]) => void;
-  onSend: () => void;
-  onClose: () => void;
-}
+import type { EmailModalProps } from '../types';
 
 export default function EmailModal({
   show,
@@ -38,7 +22,7 @@ export default function EmailModal({
   onFilesChange,
   onSend,
   onClose,
-}: Props) {
+}: EmailModalProps) {
   const fileInputRef = useRef<HTMLInputElement>(null);
   
   useEffect(() => {

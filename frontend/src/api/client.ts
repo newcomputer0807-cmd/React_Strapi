@@ -1,6 +1,6 @@
 
 const API_BASE_URL = (
-  import.meta.env.VITE_API_URL || 'http://127.0.0.1:1337'
+  import.meta.env.VITE_API_URL || (import.meta.env.DEV ? 'http://127.0.0.1:1337' : '')
 ).replace(/\/+$/, '');
 
 let accessToken: string | null = null;

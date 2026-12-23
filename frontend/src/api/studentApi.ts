@@ -3,7 +3,7 @@ import { apiRequest } from './client';
 import type {
   StudentInput, StudentListResponse,
   StudentResponse, StudentQuery
-} from '../types/student';
+} from '../types';
 
 const STUDENTS_ENDPOINT = '/api/students-b';
 
@@ -109,15 +109,4 @@ export async function deleteStudent(
   );
 
   return true;
-}
-
-
-export interface StudentActionsProps {
-  selectedCount: number;
-  loading: boolean;
-  isSaving: boolean;
-  isDeleting: boolean;
-  onSave: () => void;
-  onEmail: () => void;
-  onDelete: () => void;
 }

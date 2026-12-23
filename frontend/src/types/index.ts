@@ -1,10 +1,55 @@
+import type { ReactNode } from 'react';
 
-export interface Student {
-  documentId: string;
+// Authentication
+export interface AuthRole {
+  id: number;
   name: string;
-  age: number;
-  birthday: string;
+  type: string;
+}
+
+export interface AuthUser {
+  id: number;
+  documentId: string;
+  username: string;
   email: string;
+  confirmed: boolean;
+  blocked: boolean;
+  role: AuthRole | null;
+}
+
+export interface AuthResponse {
+  jwt: string;
+  user: AuthUser;
+}
+
+export interface RefreshResponse {
+  jwt: string;
+}
+
+export interface RegistrationResponse {
+  user: Pick<AuthUser, 'confirmed'>;
+}
+
+export interface AuthContextType {
+  user: AuthUser | null;
+  isAuthenticated: boolean;
+  isLoading: boolean;
+  login: (identifier: string, password: string) => Promise<void>;
+  logout: () => Promise<void>;
+  hasRole: (...roles: string[]) => boolean;
+}
+
+export interface AuthProviderProps {
+  children: ReactNode;
+}
+
+export interface ProtectedRouteProps {
+  allowedRoles?: string[];
+}
+
+// Student data and API responses
+export interface Student extends StudentInput {
+  documentId: string;
 }
 
 export interface StudentInput {
@@ -14,25 +59,7 @@ export interface StudentInput {
   email: string;
 }
 
-export interface EmailInput {
-  to: string;
-  subject: string;
-  body: string;
-  files: File[];
-}
-
-export interface EmailResponse {
-  success: boolean;
-  message: string;
-  attachmentCount: number;
-  attachments: string[];
-}
-
-export type StudentSortField =
-  | 'name'
-  | 'age'
-  | 'birthday'
-  | 'email';
+export type StudentSortField = keyof StudentInput;
 
 export type SortOrder = 'asc' | 'desc';
 
@@ -62,6 +89,28 @@ export interface StudentResponse {
   data: Student;
 }
 
+// Email
+export interface EmailInput {
+  to: string;
+  subject: string;
+  body: string;
+  files: File[];
+}
+
+export interface EmailResponse {
+  success: boolean;
+  message: string;
+  attachmentCount: number;
+  attachments: string[];
+}
+
+export interface EmailComposerOptions {
+  students: Student[];
+  setError: (error: string) => void;
+  setMessage: (message: string) => void;
+}
+
+// Component props
 export interface EmailModalProps {
   show: boolean;
   students: Student[];
@@ -79,17 +128,9 @@ export interface EmailModalProps {
 }
 
 export interface StudentFormProps {
-  name: string;
-  age: number;
-  birthday: string;
-  email: string;
-
+  form: StudentInput;
   selectedCount: number;
-
-  setName: (value: string) => void;
-  setAge: (value: number) => void;
-  setBirthday: (value: string) => void;
-  setEmail: (value: string) => void;
+  onChange: (changes: Partial<StudentInput>) => void;
 }
 
 export interface StudentTableProps {

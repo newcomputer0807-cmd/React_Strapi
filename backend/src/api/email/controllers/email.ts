@@ -10,7 +10,7 @@ type UploadedFile = {
 };
 
 
-function normalizeFiles(input: any): UploadedFile[] {
+function normalizeFiles(input: unknown): UploadedFile[] {
   if (!input) return [];
 
   // A single uploaded file
@@ -91,7 +91,7 @@ export default {
 
       const { to, subject, body } = ctx.request.body || {};
 
-      // 1. Validate required fields
+      // Validate required fields
       if (
         typeof to !== 'string' ||
         typeof subject !== 'string' ||
@@ -105,34 +105,21 @@ export default {
         );
       }
 
-      // 2. Validate email
-      const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+      // Validate email
+      const emailRegex = /^[^\s@,;<>]+@[^\s@,;<>]+\.[^\s@,;<>]+$/;
+
+      if (/[\r\n]/.test(subject)) return ctx.badRequest('Invalid subject.');
 
       if (!emailRegex.test(to.trim())) {
         return ctx.badRequest('Invalid email address.');
       }
 
-      // 3. Get uploaded files
+      // Get uploaded files
       const uploadedFiles = normalizeFiles(
         ctx.request.files?.files
       );
 
-      strapi.log.info(
-        `Number of uploaded files: ${uploadedFiles.length}`
-      );
-
-      for (const file of uploadedFiles) {
-        strapi.log.info(
-          JSON.stringify({
-            filename: file.originalFilename,
-            mimetype: file.mimetype,
-            size: file.size,
-            filepath: file.filepath,
-          })
-        );
-      }
-
-      // 4. Set attachment limits
+      // Set attachment limits
       const MAX_FILES = 5;
       const MAX_FILE_SIZE = 10 * 1024 * 1024; // 10 MB
 
@@ -142,7 +129,7 @@ export default {
         );
       }
 
-      // 5. Allowed file types
+      // Allowed file types
       const allowedTypes = [
         'image/jpeg',
         'image/png',
@@ -156,7 +143,7 @@ export default {
         'text/plain',
       ];
 
-      // 6. Convert uploaded files into email attachments
+      // Convert uploaded files into email attachments
       const attachments: Array<{
         filename: string;
         content: Buffer;
@@ -201,27 +188,14 @@ export default {
         });
       }
 
-      // 7. Get student data (your original example)
-      const student = await strapi
-        .documents('api::student-a.student-a')
-        .findFirst();
-
-
-      // 8. Prepare email content
       const safeSubject = escapeHtml(subject.trim());
       const safeBody = escapeHtml(body.trim()).replace(/\r?\n/g, '<br>');
 
-      strapi.log.info(
-        'Uploaded files: ' +
-        JSON.stringify(ctx.request.files, null, 2)
-      );
-
-      // 9. Send email
       await strapi.plugin('email').service('email').send({
         to: to.trim(),
         subject: subject.trim(),
 
-        text: `${body}\n\n${JSON.stringify(student ?? {})}`,
+        text: body.trim(),
 
         html: `
           <div style="font-family: Arial, sans-serif;">
@@ -236,7 +210,7 @@ export default {
         attachments,
       });
 
-      // 10. Return success
+      // Return success
       return ctx.send({
         success: true,
         message: 'Email sent successfully!',
@@ -244,14 +218,9 @@ export default {
         attachments: attachments.map(file => file.filename),
       });
 
-    } catch (error: any) {
-      strapi.log.error('Email sending failed:', {
-        message: error.message,
-        code: error.code,
-        command: error.command,
-        response: error.response,
-        stack: error.stack,
-      });
+    } catch (error) {
+      const code = (error as NodeJS.ErrnoException)?.code ?? 'UNKNOWN';
+      strapi.log.error('Email delivery failed: ' + code);
 
       return ctx.internalServerError(
         'Unable to send email.',

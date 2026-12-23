@@ -1,17 +1,11 @@
 
 import Form from 'react-bootstrap/Form';
-import type { StudentFormProps } from '../types/student';
+import type { StudentFormProps } from '../types';
 
 export default function StudentForm({
-  name,
-  age,
-  birthday,
-  email,
+  form: { name, age, birthday, email },
   selectedCount,
-  setName,
-  setAge,
-  setBirthday,
-  setEmail,
+  onChange,
 }: StudentFormProps) {
   return (
     <div className="studentForm">
@@ -34,7 +28,7 @@ export default function StudentForm({
                 type="text"
                 placeholder="Enter student name"
                 value={name}
-                onChange={e => setName(e.target.value)}
+                onChange={e => onChange({ name: e.target.value })}
               />
             </Form.Group>
           </div>
@@ -47,7 +41,7 @@ export default function StudentForm({
                 type="number"
                 min="0"
                 value={age}
-                onChange={e => setAge(Number(e.target.value))}
+                onChange={e => onChange({ age: Number(e.target.value) })}
               />
             </Form.Group>
           </div>
@@ -59,7 +53,7 @@ export default function StudentForm({
               <Form.Control
                 type="date"
                 value={birthday}
-                onChange={e => setBirthday(e.target.value)}
+                onChange={e => onChange({ birthday: e.target.value })}
               />
             </Form.Group>
           </div>
@@ -72,7 +66,7 @@ export default function StudentForm({
                 type="email"
                 placeholder="Enter student email"
                 value={email}
-                onChange={e => setEmail(e.target.value)}
+                onChange={e => onChange({ email: e.target.value })}
               />
             </Form.Group>
           </div>

@@ -1,5 +1,5 @@
 import Form from 'react-bootstrap/Form';
-import type { StudentSortField, SortOrder, StudentControlsProps } from '../types/student';
+import type { StudentSortField, SortOrder, StudentControlsProps } from '../types';
 
 export default function StudentControls(p: StudentControlsProps) {
     return <div className="studentControls">

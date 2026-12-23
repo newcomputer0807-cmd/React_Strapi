@@ -37,7 +37,7 @@ const config = ({ env }: Core.Config.Shared.ConfigParams): Core.Config.Plugin =>
           name: 'strapi_up_refresh',
           sameSite: 'lax',
           path: '/',
-          secure: env.bool('COOKIE_SECURE', false),
+          secure: env.bool('COOKIE_SECURE', process.env.NODE_ENV === 'production'),
         },
       },
     },

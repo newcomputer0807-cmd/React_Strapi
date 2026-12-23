@@ -1,5 +1,5 @@
 import Alert from 'react-bootstrap/Alert';
-import type { StatusAlertsProps } from '../types/student'
+import type { StatusAlertsProps } from '../types'
 
 export default function StatusAlerts(p: StatusAlertsProps) {
     return <>

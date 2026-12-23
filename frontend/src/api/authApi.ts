@@ -1,33 +1,10 @@
 
 import { apiRequest, setAccessToken } from './client';
 
-export interface AuthRole {
-    id: number;
-    name: string;
-    type: string;
-}
-
-export interface AuthUser {
-    id: number;
-    documentId: string;
-    username: string;
-    email: string;
-    confirmed: boolean;
-    blocked: boolean;
-    role: AuthRole | null;
-}
-
-interface AuthResponse {
-    jwt: string;
-    user: AuthUser;
-}
-
-interface RefreshResponse {
-    jwt: string;
-}
+import type { AuthResponse, AuthUser, RefreshResponse, RegistrationResponse } from '../types';
 
 export async function register(username: string, email: string, password: string) {
-    const { user } = await apiRequest<{ user: Pick<AuthUser, 'confirmed'> }>(
+    const { user } = await apiRequest<RegistrationResponse>(
         '/api/auth/local/register',
         {
             method: 'POST',
@@ -36,6 +13,16 @@ export async function register(username: string, email: string, password: string
     );
 
     return { needsConfirmation: !user.confirmed };
+}
+
+async function loadSession(jwt: string): Promise<AuthUser> {
+    setAccessToken(jwt);
+    try {
+        return await getCurrentUser();
+    } catch (error) {
+        setAccessToken(null);
+        throw error;
+    }
 }
 
 // LOGIN
@@ -54,14 +41,7 @@ export async function login(
         }
     );
 
-    setAccessToken(result.jwt);
-
-    try {
-        return await getCurrentUser();
-    } catch (error) {
-        setAccessToken(null);
-        throw error;
-    }
+    return loadSession(result.jwt);
 }
 
 // REFRESH ACCESS TOKEN
@@ -73,14 +53,7 @@ export async function refreshSession(): Promise<AuthUser> {
         }
     );
 
-    setAccessToken(result.jwt);
-
-    try {
-        return await getCurrentUser();
-    } catch (error) {
-        setAccessToken(null);
-        throw error;
-    }
+    return loadSession(result.jwt);
 }
 
 // GET CURRENT USER

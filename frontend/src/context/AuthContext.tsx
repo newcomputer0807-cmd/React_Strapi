@@ -1,53 +1,29 @@
 
 import {
-    createContext,
-    useContext,
     useState,
     useEffect,
     useCallback,
     useRef,
-    type ReactNode,
 } from 'react';
 
 import {
     login as loginApi,
     logout as logoutApi,
     refreshSession,
-    type AuthUser,
 } from '../api/authApi';
+
+import type { AuthProviderProps, AuthUser } from '../types';
+import { AuthContext } from './useAuth';
 
 const SESSION_HINT_KEY = 'student-management-session';
 
-interface AuthContextType {
-    user: AuthUser | null;
-    isAuthenticated: boolean;
-    isLoading: boolean;
-    login: (identifier: string, password: string) => Promise<void>;
-    logout: () => Promise<void>;
-    hasRole: (...roles: string[]) => boolean;
-}
-
-const AuthContext = createContext<AuthContextType | undefined>(
-    undefined
-);
-
-interface Props {
-    children: ReactNode;
-}
-
-export function AuthProvider({ children }: Props) {
+export function AuthProvider({ children }: AuthProviderProps) {
     const [user, setUser] = useState<AuthUser | null>(null);
-    const [isLoading, setIsLoading] = useState(true);
+    const [isLoading, setIsLoading] = useState(() => sessionStorage.getItem(SESSION_HINT_KEY) === 'active');
 
     const refreshPromise = useRef<Promise<AuthUser> | null>(null);
 
     const restoreSession = useCallback(async () => {
-
-        // No previous login: don't call Strapi refresh.
-        if (sessionStorage.getItem(SESSION_HINT_KEY) !== 'active') {
-            setIsLoading(false);
-            return;
-        }
 
         if (!refreshPromise.current) {
             refreshPromise.current = refreshSession();
@@ -66,8 +42,8 @@ export function AuthProvider({ children }: Props) {
     }, []);
 
     useEffect(() => {
-        void restoreSession();
-    }, [restoreSession]);
+        if (isLoading) void restoreSession();
+    }, [isLoading, restoreSession]);
 
     const login = async (
         identifier: string,
@@ -107,16 +83,4 @@ export function AuthProvider({ children }: Props) {
             {children}
         </AuthContext.Provider>
     );
-}
-
-export function useAuth() {
-    const context = useContext(AuthContext);
-
-    if (!context) {
-        throw new Error(
-            'useAuth must be used inside AuthProvider'
-        );
-    }
-
-    return context;
 }

@@ -1,7 +1,9 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { type StudentSortField, type SortOrder, type PaginationMeta } from '../types/student';
-import type { Student, StudentInput } from '../types/student';
+import type { StudentSortField, SortOrder, PaginationMeta, Student, StudentInput } from '../types';
+import { validateStudent } from '../utils/validation';
 import { addStudent, deleteStudent, getStudents, updateStudent } from '../api/studentApi'
+
+const emptyForm: StudentInput = { name: '', age: 0, birthday: '', email: '' };
 
 const emptyPage: PaginationMeta = {
     page: 1,
@@ -15,7 +17,7 @@ const errorText = (e: unknown) =>
 export function useStudentManager() {
     const [students, setStudents] = useState<Student[]>([]);
     const [selectedMap, setSelectedMap] = useState<Map<string, Student>>(new Map());
-    const [form, setForm] = useState<StudentInput>({ name: '', age: 0, birthday: '', email: '' });
+    const [form, setForm] = useState<StudentInput>(emptyForm);
     const [searchTerm, setSearchTerm] = useState('');
     const [sortBy, setSortBy] = useState<StudentSortField>('name');
     const [sortOrder, setSortOrder] = useState<SortOrder>('asc');
@@ -35,7 +37,9 @@ export function useStudentManager() {
     const reload = useCallback(() =>
         setReloadKey(k => k + 1), []);
     const resetForm = () =>
-        setForm({ name: '', age: 0, birthday: '', email: '' });
+        setForm(emptyForm);
+    const updateForm = (changes: Partial<StudentInput>) =>
+        setForm(previous => ({ ...previous, ...changes }));
     const clearSelection = () => {
         setSelectedMap(new Map()); resetForm();
     };
@@ -91,14 +95,8 @@ export function useStudentManager() {
     };
 
     const saveStudent = async () => {
-        if (!form.name.trim())
-            return setError('Please enter student name.');
-        if (!Number.isInteger(form.age) || form.age < 0)
-            return setError('Please enter a valid age.');
-        if (!form.birthday)
-            return setError('Please enter student birthday.');
-        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.trim()))
-            return setError('Please enter a valid student email.');
+        const validationError = validateStudent(form);
+        if (validationError) return setError(validationError);
         setError('');
         setMessage('');
         setIsSaving(true);
@@ -145,7 +143,7 @@ export function useStudentManager() {
     };
 
     return {
-        students, selectedIds, selectedStudents, form, setForm,
+        students, selectedIds, selectedStudents, form, updateForm,
         searchTerm, setSearchTerm, sortBy, setSortBy, sortOrder, setSortOrder,
         currentPage, setCurrentPage, pageSize, setPageSize, pagination,
         loading, isSaving, isDeleting, error, setError, message, setMessage,

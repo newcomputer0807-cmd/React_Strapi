@@ -1,18 +1,19 @@
 
+import { lazy, Suspense } from 'react';
 import {
     Routes,
     Route,
     Navigate,
 } from 'react-router-dom';
 
-import { useAuth } from './context/AuthContext';
+import { useAuth } from './context/useAuth';
 
 import Login from './components/Login';
 import SignUp from './components/SignUp';
 import ProtectedRoute from './components/ProtectedRoute';
 import Forbidden from './components/Forbidden';
 
-import { StudentDashboard } from './StudentDashboard';
+const StudentDashboard = lazy(() => import('./StudentDashboard'));
 
 function App() {
     const { isAuthenticated, isLoading } = useAuth();
@@ -50,7 +51,11 @@ function App() {
             <Route element={<ProtectedRoute />}>
                 <Route
                     path="/students"
-                    element={<StudentDashboard />}
+                    element={
+                        <Suspense fallback={<div role="status">Loading students...</div>}>
+                            <StudentDashboard />
+                        </Suspense>
+                    }
                 />
             </Route>
 

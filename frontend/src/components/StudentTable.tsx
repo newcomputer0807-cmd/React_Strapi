@@ -2,7 +2,7 @@
 import Table from 'react-bootstrap/Table';
 import Form from 'react-bootstrap/Form';
 
-import type { StudentTableProps } from '../types/student';
+import type { StudentTableProps } from '../types';
 
 export default function StudentTable({
   students,
