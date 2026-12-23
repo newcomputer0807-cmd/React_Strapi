@@ -23,14 +23,32 @@ export default function StudentDashboard() {
     setError: manager.setError,
   });
 
-  return <section id="center">
-    <h2 className="pageTitle">STUDENTS LIST</h2>
+  return <main className="dashboard">
+    <header className="directory-title">
+      <h1>Student directory</h1>
+      <div className="directory-summary" role="status">
+        <span>{manager.loading ? 'Loading…' : `${manager.pagination.total} records`}</span>
+        <span>{manager.selectedIds.length} selected</span>
+      </div>
+    </header>
     <StatusAlerts
       error={manager.error}
       message={manager.message}
       showMessage={!modalProps.show}
       onClearError={() => manager.setError('')}
       onClearMessage={() => manager.setMessage('')}
+    />
+
+    <div className="directory panel">
+    <StudentControls
+      searchTerm={manager.searchTerm}
+      sortBy={manager.sortBy}
+      sortOrder={manager.sortOrder}
+      pageSize={manager.pageSize}
+      onSearch={v => { manager.setSearchTerm(v); manager.setCurrentPage(1); }}
+      onSortBy={v => { manager.setSortBy(v); manager.setCurrentPage(1); }}
+      onSortOrder={v => { manager.setSortOrder(v); manager.setCurrentPage(1); }}
+      onPageSize={v => { manager.setPageSize(v); manager.setCurrentPage(1); }}
     />
 
     {manager.loading ?
@@ -45,17 +63,6 @@ export default function StudentDashboard() {
       />
     }
 
-    <StudentControls
-      searchTerm={manager.searchTerm}
-      sortBy={manager.sortBy}
-      sortOrder={manager.sortOrder}
-      pageSize={manager.pageSize}
-      onSearch={v => { manager.setSearchTerm(v); manager.setCurrentPage(1); }}
-      onSortBy={v => { manager.setSortBy(v); manager.setCurrentPage(1); }}
-      onSortOrder={v => { manager.setSortOrder(v); manager.setCurrentPage(1); }}
-      onPageSize={v => { manager.setPageSize(v); manager.setCurrentPage(1); }}
-    />
-
     <StudentPagination
       page={manager.currentPage}
       pageSize={manager.pageSize}
@@ -63,6 +70,8 @@ export default function StudentDashboard() {
       loading={manager.loading}
       onPageChange={manager.setCurrentPage}
     />
+
+    </div>
 
     {canSave && (
       <StudentForm
@@ -89,5 +98,5 @@ export default function StudentDashboard() {
 
     <EmailModal {...modalProps} message={modalProps.show ? manager.message : ''} />
 
-  </section>;
+  </main>;
 }

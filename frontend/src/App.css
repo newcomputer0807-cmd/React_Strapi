@@ -1,99 +1,123 @@
-.pageTitle {
-  margin: 50px 0 30px;
-  text-align: center;
-  font-size: 28px;
-  font-weight: bold;
-  color: #000;
-}
-
-.studentForm {
-  width: 600px;
-  max-width: 90%;
-  margin: 40px auto;
-  padding: 25px;
-  border: 1px solid #333;
-  border-radius: 10px;
-  text-align: center;
-}
-
-.studentForm h3 {
-  margin-bottom: 20px;
-}
-
-.btnGroupClass {
-  display: flex;
-  justify-content: center;
-  gap: 50px;
-  margin: 40px auto;
-  flex-wrap: wrap;
-}
-
-.btnClass {
-  min-width: 95px;
-}
-
-.tableClass {
-  width: 80%;
-  align-items: center;
-  margin: 0 auto;
-  border-collapse: collapse;
-  border: 1px solid #000 !important;
-
-  --bs-table-border-color: #000;
-}
-
-.tableClass>thead>tr>th,
-.tableClass>tbody>tr>td {
-  border: 1px solid #000 !important;
-  text-align: center;
-  vertical-align: middle;
-}
-
-.studentControls {
-  width: 80%;
-  margin: 25px auto;
+.auth-page {
+  min-height: 100svh;
   display: grid;
-  grid-template-columns: 2fr 1fr 1fr 1fr;
-  gap: 15px;
-  align-items: end;
+  place-items: center;
+  padding: clamp(1rem, 4vw, 4rem);
+  background: linear-gradient(125deg, #ddf6ff, #f8fbff 50%, #ebe6ff);
 }
-
-.paginationContainer {
-  width: 80%;
-  margin: 20px auto;
+.auth-shell {
+  width: min(100%, 1090px);
+  min-height: min(730px, 85svh);
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  background: white;
+  border-radius: 1.8rem;
+  overflow: hidden;
+  box-shadow: 0 30px 80px #3266aa20, 0 2px 6px #3266aa09;
+}
+.campus-cover {
+  background: #c4efff url('/campus.svg') center bottom / 100% auto no-repeat;
+  padding: clamp(2rem, 4vw, 3.5rem);
+  color: #143965;
+  min-height: clamp(620px, 61vw, 730px);
+}
+.brand { display: flex; align-items: center; gap: .8rem; font-size: 1.15rem; font-weight: 650; letter-spacing: -.03em; }
+.brand img { width: 2.4rem; }
+.cover-title {
+  font: 500 clamp(2.9rem, 5.1vw, 4.25rem)/1 Georgia, serif;
+  letter-spacing: -.047em;
+  margin-top: clamp(2.4rem, 4vw, 4rem);
+}
+.auth-fields { display: grid; place-items: center; padding: 2.5rem clamp(2rem, 5vw, 5rem); }
+.auth-fields > div { width: 100%; max-width: 400px; }
+.auth-fields h1 { font-size: clamp(1.85rem, 3vw, 2.35rem); }
+.auth-subtitle { margin-bottom: 1.8rem; color: var(--muted); }
+.auth-fields .btn { padding: .8rem; }
+.auth-fields .btn:not(:disabled)::after { content: ' →'; margin-left: .45rem; }
+.auth-fields form + p { color: var(--muted); font-size: .94rem; }
+.portal-nav {
+  background: white;
+  border-bottom: 1px solid var(--line);
+  box-shadow: 0 4px 18px #3065bd0d;
+  padding: 1rem;
+}
+.portal-nav .container, .dashboard { max-width: 1160px; }
+.portal-nav .container { gap: 1rem; padding: 0; }
+.portal-nav .brand { color: var(--ink); margin: 0; }
+.portal-nav .text-end { overflow-wrap: anywhere; }
+.role-label { color: #506583; }
+.dashboard { width: calc(100% - 2rem); margin: 2.75rem auto; }
+.directory-title, .paginationContainer, .btnGroupClass {
   display: flex;
-  justify-content: space-between;
   align-items: center;
   flex-wrap: wrap;
+  gap: 1rem;
 }
+.directory-title, .paginationContainer { justify-content: space-between; }
+.directory-title { margin-bottom: 1.4rem; }
+.directory-title h1 { margin: 0; font-size: clamp(1.8rem, 4vw, 2.4rem); }
+.directory-title span, .initial { background: #e2edff; color: #204eb9; font-weight: 650; }
+.directory-title span { padding: .45rem .95rem; border-radius: 2rem; font-size: .875rem; }
+.panel, .studentForm {
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: 1.15rem;
+  box-shadow: 0 5px 16px #316dc00f;
+  overflow: hidden;
+}
+.studentControls {
+  display: grid;
+  grid-template-columns: 2.4fr 1fr 1fr 1fr;
+  gap: 1rem;
+  padding: 1.5rem;
+}
+.tableClass { margin: 0; --bs-table-border-color: var(--line); --bs-table-color: var(--ink); }
+.tableClass > :is(thead,tbody) > tr > * { padding: .9rem 1.5rem; vertical-align: middle; white-space: nowrap; }
+.tableClass th { background: #eff6ff; color: #355884; font-size: .82rem; }
+.tableClass :is(th, td):first-child { text-align: center; width: 5rem; }
+.tableClass .form-check { margin: auto; width: 1rem; padding: 0; }
+.tableClass .form-check-input { margin-left: 0; cursor: pointer; }
+.tableClass .table-primary { --bs-table-bg: #eaf4ff; --bs-table-hover-bg: #dceeff; }
+.tableClass td:nth-child(2) { font-weight: 600; }
+.initial { display: inline-grid; place-items: center; width: 2rem; height: 2rem; margin-right: .8rem; border-radius: 50%; }
+.tableClass tr:nth-child(3n+2) .initial { background: #d6fbef; color: #096959; }
+.tableClass tr:nth-child(3n) .initial { background: #fff0cd; color: #874c05; }
+.paginationContainer { color: var(--muted); font-size: .9rem; padding: 1rem 1.5rem; }
+.paginationContainer .pagination {
+  margin: 0 !important;
+  --bs-pagination-color: var(--accent);
+  --bs-pagination-active-bg: var(--accent);
+  --bs-pagination-active-border-color: var(--accent);
+}
+.studentForm { margin-top: 1.4rem; padding: 1.5rem 1.5rem .5rem; }
+.studentForm h3 { font-size: 1.35rem; margin-bottom: 1.2rem; }
+.btnGroupClass { margin-top: 1rem; }
+.btnGroupClass .btn-outline-danger { margin-left: auto; }
 
-@media (max-width: 768px) {
-  .studentControls {
-    grid-template-columns: 1fr 1fr;
+@media (max-width: 900px) {
+  .auth-shell { grid-template-columns: 1fr; max-width: 540px; min-height: auto; }
+  .campus-cover {
+    min-height: 0;
+    background-image: linear-gradient(90deg, #c4efff 58%, transparent 68%), url('/campus.svg');
+    background-size: cover, 42% auto;
+    background-position: right bottom;
+    padding: 1.5rem;
   }
-
-  .paginationContainer {
-    flex-direction: column;
-  }
+  .cover-title { font-size: 2rem; margin-top: 1rem; }
+  .auth-fields { padding: 2rem 1.5rem; }
+  .studentControls { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
-
-
-.loginContainer {
-  min-height: 100vh;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  background: #f5f6fa;
-}
-
-.loginCard {
-  width: 100%;
-  max-width: 440px;
-  border-radius: 12px;
-  border: 1px solid #ddd;
-}
-
-.loginCard h2 {
-  font-weight: 700;
-  font-size: 26px;
+@media (max-width: 600px) {
+  .portal-nav .container { justify-content: center; }
+  .portal-nav .container > div { width: 100%; justify-content: space-between; }
+  .portal-nav .text-end { text-align: left !important; }
+  .dashboard { margin-top: 1.5rem; }
+  .studentControls, .paginationContainer { padding: 1rem; gap: .75rem; }
+  .paginationContainer { justify-content: center; }
+  .btnGroupClass .btn { flex: 1 1 100%; }
+  .auth-page { padding: .65rem; }
+  .auth-shell { border-radius: 1.2rem; }
+  .auth-fields { padding: 1.5rem 1rem; }
+  .campus-cover { padding: 1rem; }
+  .cover-title { font-size: 1.65rem; }
 }

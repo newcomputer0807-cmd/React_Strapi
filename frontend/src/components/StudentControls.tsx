@@ -3,8 +3,8 @@ import type { StudentSortField, SortOrder, StudentControlsProps } from '../types
 
 export default function StudentControls(p: StudentControlsProps) {
     return <div className="studentControls">
-        <Form.Group>
-            <Form.Label>Search Students</Form.Label>
+        <Form.Group controlId="search-students">
+            <Form.Label>Search students</Form.Label>
             <Form.Control
                 type="search"
                 placeholder="Search by name or email..."
@@ -12,8 +12,8 @@ export default function StudentControls(p: StudentControlsProps) {
                 onChange={e => p.onSearch(e.target.value)} />
         </Form.Group>
 
-        <Form.Group>
-            <Form.Label>Sort By</Form.Label>
+        <Form.Group controlId="sort-by">
+            <Form.Label>Sort by</Form.Label>
             <Form.Select
                 value={p.sortBy}
                 onChange={e => p.onSortBy(e.target.value as StudentSortField)}
@@ -22,7 +22,7 @@ export default function StudentControls(p: StudentControlsProps) {
             </Form.Select>
         </Form.Group>
 
-        <Form.Group>
+        <Form.Group controlId="order">
             <Form.Label>Order</Form.Label>
             <Form.Select
                 value={p.sortOrder}
@@ -32,8 +32,8 @@ export default function StudentControls(p: StudentControlsProps) {
                 <option value="desc">Descending</option>
             </Form.Select>
         </Form.Group>
-        <Form.Group>
-            <Form.Label>Rows Per Page</Form.Label>
+        <Form.Group controlId="rows-per-page">
+            <Form.Label>Rows per page</Form.Label>
             <Form.Select
                 value={p.pageSize}
                 onChange={e => p.onPageSize(Number(e.target.value))}

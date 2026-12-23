@@ -180,3 +180,9 @@ export interface StudentActionsProps {
   onEmail: () => void;
   onDelete: () => void;
 }
+
+export interface AuthLayoutProps {
+  title: string;
+  subtitle: string;
+  children: ReactNode;
+}

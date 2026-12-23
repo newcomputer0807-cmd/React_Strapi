@@ -8,12 +8,15 @@ export default function StudentPagination({
     loading,
     onPageChange
 }: StudentPaginationProps) {
-    const last = pagination.pageCount, disabled = loading || last === 0;
+    const last = pagination.pageCount;
+    const disabled = loading || last === 0;
+    const start = Math.max(1, Math.min(page - 1, last - 2));
+    const pages = Array.from({ length: Math.min(3, last) }, (_, i) => start + i);
     const from = pagination.total ? (page - 1) * pageSize + 1 : 0;
     const to = Math.min(page * pageSize, pagination.total);
     return <div className="paginationContainer">
         <div>
-            Showing {from} to {to} of {pagination.total} students
+            Showing {from} to {to} of {pagination.total} {pagination.total === 1 ? 'student' : 'students'}
         </div>
 
         <Pagination className="mt-3">
@@ -27,9 +30,17 @@ export default function StudentPagination({
                 onClick={() => onPageChange(page - 1)}
             />
 
-            <Pagination.Item
-                active>{page}
-            </Pagination.Item>
+            {pages.map(number => (
+                <Pagination.Item
+                    key={number}
+                    active={number === page}
+                    aria-current={number === page ? 'page' : undefined}
+                    disabled={loading}
+                    onClick={() => onPageChange(number)}
+                >
+                    {number}
+                </Pagination.Item>
+            ))}
 
             <Pagination.Next
                 disabled={disabled || page >= last}

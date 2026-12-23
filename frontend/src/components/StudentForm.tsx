@@ -11,17 +11,17 @@ export default function StudentForm({
     <div className="studentForm">
       <h3>
         {selectedCount === 1
-          ? 'Upgrade Student Information'
+          ? 'Edit student'
           : selectedCount > 1
-            ? 'Multiple Students Selected'
-            : 'Add New Student'}
+            ? 'Multiple students selected'
+            : 'Add student'}
       </h3>
 
       <Form>
         <div className="row">
 
           <div className="col-md-6">
-            <Form.Group className="mb-3">
+            <Form.Group controlId="student-name" className="mb-3">
               <Form.Label>Student Name</Form.Label>
 
               <Form.Control
@@ -34,7 +34,7 @@ export default function StudentForm({
           </div>
 
           <div className="col-md-6">
-            <Form.Group className="mb-3">
+            <Form.Group controlId="student-age" className="mb-3">
               <Form.Label>Age</Form.Label>
 
               <Form.Control
@@ -47,7 +47,7 @@ export default function StudentForm({
           </div>
 
           <div className="col-md-6">
-            <Form.Group className="mb-3">
+            <Form.Group controlId="student-birthday" className="mb-3">
               <Form.Label>Birthday</Form.Label>
 
               <Form.Control
@@ -59,7 +59,7 @@ export default function StudentForm({
           </div>
 
           <div className="col-md-6">
-            <Form.Group className="mb-3">
+            <Form.Group controlId="student-email" className="mb-3">
               <Form.Label>Email</Form.Label>
 
               <Form.Control

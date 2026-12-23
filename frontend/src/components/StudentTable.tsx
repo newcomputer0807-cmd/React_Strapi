@@ -11,8 +11,6 @@ export default function StudentTable({
 }: StudentTableProps) {
   return (
     <Table
-      striped
-      bordered
       hover
       responsive
       className="tableClass"
@@ -40,6 +38,7 @@ export default function StudentTable({
             <td>
               <Form.Check
                 type="checkbox"
+                aria-label={`Select ${student.name}`}
                 checked={selectedIds.includes(student.documentId)}
                 onChange={e =>
                   onSelectionChange(student, e.target.checked)
@@ -47,7 +46,7 @@ export default function StudentTable({
               />
             </td>
 
-            <td>{student.name}</td>
+            <td><span className="initial" aria-hidden="true">{student.name.charAt(0).toUpperCase()}</span>{student.name}</td>
             <td>{student.age}</td>
             <td>{student.birthday.slice(0, 10)}</td>
             <td>{student.email}</td>

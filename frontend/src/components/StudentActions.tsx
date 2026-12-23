@@ -6,7 +6,7 @@ export default function StudentActions(p: StudentActionsProps) {
         <div className="btnGroupClass">
             {p.canSave && (
                 <Button
-                    variant="outline-primary"
+                    variant="primary"
                     className="btnClass"
                     disabled={
                         p.selectedCount > 1 ||
@@ -19,8 +19,8 @@ export default function StudentActions(p: StudentActionsProps) {
                     {p.isSaving
                         ? 'Saving...'
                         : p.selectedCount === 1
-                            ? 'Upgrade'
-                            : 'Add'}
+                            ? 'Save changes'
+                            : 'Add student'}
                 </Button>
             )}
 
@@ -31,7 +31,7 @@ export default function StudentActions(p: StudentActionsProps) {
                     disabled={!p.selectedCount || p.loading}
                     onClick={p.onEmail}
                 >
-                    Send ({p.selectedCount})
+                    Send email ({p.selectedCount})
                 </Button>
             )}
 

@@ -78,27 +78,27 @@ export default function ProtectedRoute({
 
     return (
         <>
-            <Navbar bg="dark" variant="dark" className="px-3">
-                <Container fluid>
-                    <Navbar.Brand>
-                        Student Management
+            <Navbar className="portal-nav">
+                <Container>
+                    <Navbar.Brand className="brand">
+                        <img src="/favicon.svg" alt="" />Student Management
                     </Navbar.Brand>
 
-                    <div className="d-flex align-items-center gap-3 text-white">
+                    <div className="d-flex align-items-center gap-3">
                         <div className="text-end">
                             <div>{user?.username}</div>
-                            <small className="text-white-50">
+                            <small className="role-label">
                                 {user?.role?.name ?? 'Role unavailable'}
                             </small>
                         </div>
 
                         <Button
-                            variant="outline-light"
+                            variant="outline-primary"
                             size="sm"
                             disabled={isLoggingOut}
                             onClick={handleLogout}
                         >
-                            {isLoggingOut ? 'Signing out...' : 'Logout'}
+                            {isLoggingOut ? 'Signing out...' : 'Sign out'}
                         </Button>
                     </div>
                 </Container>
