@@ -26,6 +26,18 @@ interface RefreshResponse {
     jwt: string;
 }
 
+export async function register(username: string, email: string, password: string) {
+    const { user } = await apiRequest<{ user: Pick<AuthUser, 'confirmed'> }>(
+        '/api/auth/local/register',
+        {
+            method: 'POST',
+            body: JSON.stringify({ username, email, password }),
+        }
+    );
+
+    return { needsConfirmation: !user.confirmed };
+}
+
 // LOGIN
 export async function login(
     identifier: string,

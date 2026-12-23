@@ -8,6 +8,7 @@ import {
 import { useAuth } from './context/AuthContext';
 
 import Login from './components/Login';
+import SignUp from './components/SignUp';
 import ProtectedRoute from './components/ProtectedRoute';
 import Forbidden from './components/Forbidden';
 
@@ -39,6 +40,11 @@ function App() {
                         ? <Navigate to="/students" replace />
                         : <Login />
                 }
+            />
+
+            <Route
+                path="/signup"
+                element={isAuthenticated ? <Navigate to="/students" replace /> : <SignUp />}
             />
 
             <Route element={<ProtectedRoute />}>

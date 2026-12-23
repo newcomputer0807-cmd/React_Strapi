@@ -1,6 +1,6 @@
 
 import { useState, type FormEvent } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 
 import {
     Alert,
@@ -17,7 +17,8 @@ export default function Login() {
     const { login } = useAuth();
     const navigate = useNavigate();
 
-    const [identifier, setIdentifier] = useState('');
+    const registration = useLocation().state?.registration;
+    const [identifier, setIdentifier] = useState<string>(registration?.email ?? '');
     const [password, setPassword] = useState('');
     const [error, setError] = useState('');
     const [isSubmitting, setIsSubmitting] = useState(false);
@@ -53,6 +54,14 @@ export default function Login() {
                     <p className="text-center text-muted mb-4">
                         Sign in to your account
                     </p>
+
+                    {registration && !error && (
+                        <Alert variant="success">
+                            {registration.needsConfirmation
+                                ? 'Account created. Check your email to confirm your account before signing in.'
+                                : 'Account created. Sign in to continue.'}
+                        </Alert>
+                    )}
 
                     {error && (
                         <Alert
@@ -113,6 +122,9 @@ export default function Login() {
                             )}
                         </Button>
                     </Form>
+                    <p className="text-center mt-3 mb-0">
+                        New here? <Link to="/signup">Sign up</Link>
+                    </p>
                 </Card.Body>
             </Card>
         </Container>
