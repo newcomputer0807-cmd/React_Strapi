@@ -7,7 +7,7 @@ export default function StudentControls(p: StudentControlsProps) {
             <Form.Label>Search students</Form.Label>
             <Form.Control
                 type="search"
-                placeholder="Search by name or email..."
+                placeholder="Search by name, email or phone"
                 value={p.searchTerm}
                 onChange={e => p.onSearch(e.target.value)} />
         </Form.Group>
@@ -19,6 +19,7 @@ export default function StudentControls(p: StudentControlsProps) {
                 onChange={e => p.onSortBy(e.target.value as StudentSortField)}
             >
                 {['name', 'age', 'birthday', 'email'].map(v => <option key={v} value={v}>{v[0].toUpperCase() + v.slice(1)}</option>)}
+                <option value="phoneNumber">Phone number</option>
             </Form.Select>
         </Form.Group>
 

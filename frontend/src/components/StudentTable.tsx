@@ -22,6 +22,7 @@ export default function StudentTable({
           <th>Age</th>
           <th>Birthday</th>
           <th>Email</th>
+          <th>Phone number</th>
         </tr>
       </thead>
 
@@ -50,12 +51,13 @@ export default function StudentTable({
             <td>{student.age}</td>
             <td>{student.birthday.slice(0, 10)}</td>
             <td>{student.email}</td>
+            <td>{student.phoneNumber || '—'}</td>
           </tr>
         ))}
 
         {students.length === 0 && (
           <tr>
-            <td colSpan={5} className="text-center">
+            <td colSpan={6} className="text-center">
               No students found.
             </td>
           </tr>

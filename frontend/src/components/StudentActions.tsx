@@ -35,6 +35,16 @@ export default function StudentActions(p: StudentActionsProps) {
                 </Button>
             )}
 
+            {p.canSms && (
+                <Button
+                    variant="outline-primary"
+                    disabled={!p.selectedCount || p.loading || p.isSaving || p.isDeleting}
+                    onClick={p.onSms}
+                >
+                    Send Message ({p.selectedCount})
+                </Button>
+            )}
+
             {p.canDelete && (
                 <Button
                     variant="outline-danger"

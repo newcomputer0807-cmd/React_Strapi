@@ -3,7 +3,7 @@ import Form from 'react-bootstrap/Form';
 import type { StudentFormProps } from '../types';
 
 export default function StudentForm({
-  form: { name, age, birthday, email },
+  form: { name, age, birthday, email, phoneNumber },
   selectedCount,
   onChange,
 }: StudentFormProps) {
@@ -33,7 +33,7 @@ export default function StudentForm({
             </Form.Group>
           </div>
 
-          <div className="col-md-6">
+          <div className="col-md-2">
             <Form.Group controlId="student-age" className="mb-3">
               <Form.Label>Age</Form.Label>
 
@@ -46,7 +46,7 @@ export default function StudentForm({
             </Form.Group>
           </div>
 
-          <div className="col-md-6">
+          <div className="col-md-4">
             <Form.Group controlId="student-birthday" className="mb-3">
               <Form.Label>Birthday</Form.Label>
 
@@ -68,6 +68,20 @@ export default function StudentForm({
                 value={email}
                 onChange={e => onChange({ email: e.target.value })}
               />
+            </Form.Group>
+          </div>
+
+          <div className="col-md-6">
+            <Form.Group controlId="student-phone" className="mb-3">
+              <Form.Label>Phone number (optional)</Form.Label>
+              <Form.Control
+                type="tel"
+                placeholder="+1 202 555 0123"
+                aria-describedby="student-phone-help"
+                value={phoneNumber ?? ''}
+                onChange={e => onChange({ phoneNumber: e.target.value })}
+              />
+              <Form.Text id="student-phone-help">Include + and the country code for SMS.</Form.Text>
             </Form.Group>
           </div>
 

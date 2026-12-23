@@ -57,6 +57,7 @@ export interface StudentInput {
   age: number;
   birthday: string;
   email: string;
+  phoneNumber?: string | null;
 }
 
 export type StudentSortField = keyof StudentInput;
@@ -174,10 +175,12 @@ export interface StudentActionsProps {
 
   canSave: boolean;
   canEmail: boolean;
+  canSms: boolean;
   canDelete: boolean;
 
   onSave: () => void;
   onEmail: () => void;
+  onSms: () => void;
   onDelete: () => void;
 }
 
@@ -185,4 +188,15 @@ export interface AuthLayoutProps {
   title: string;
   subtitle: string;
   children: ReactNode;
+}
+
+export interface SmsModalProps {
+  students: Student[];
+  onClose: () => void;
+  onSuccess: (message: string) => void;
+}
+
+export interface SmsResult {
+  accepted: number;
+  unconfirmed: number;
 }

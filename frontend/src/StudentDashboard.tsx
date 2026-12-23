@@ -1,4 +1,6 @@
+import { useState } from 'react';
 import Spinner from 'react-bootstrap/Spinner';
+import SmsModal from './components/SmsModal';
 import StudentTable from './components/StudentTable';
 import StudentForm from './components/StudentForm';
 import EmailModal from './components/EmailModal';
@@ -9,6 +11,7 @@ import StatusAlerts from './components/StatusAlerts';
 import { useEmailComposer } from './hooks/useEmailComposer';
 import { useStudentManager } from './hooks/useStudentManager';
 import { useAuth } from './context/useAuth';
+import { downloadStudentCsv } from './utils/studentCsv';
 
 export default function StudentDashboard() {
   const manager = useStudentManager();
@@ -16,7 +19,10 @@ export default function StudentDashboard() {
 
   const canSave = hasRole('Administrator', 'Editor');
   const canEmail = hasRole('Administrator', 'Editor');
+  const canSms = hasRole('Administrator', 'Editor');
+  const [showSms, setShowSms] = useState(false);
   const canDelete = hasRole('Administrator');
+  const canExport = hasRole('Administrator', 'Editor');
   const { openEmail, modalProps } = useEmailComposer({
     students: manager.selectedStudents,
     setMessage: manager.setMessage,
@@ -26,9 +32,29 @@ export default function StudentDashboard() {
   return <main className="dashboard">
     <header className="directory-title">
       <h1>Student directory</h1>
-      <div className="directory-summary" role="status">
+      <div className="directory-summary">
         <span>{manager.loading ? 'Loading…' : `${manager.pagination.total} ${manager.pagination.total === 1 ? 'record' : 'records'}`}</span>
-        <span>{manager.selectedIds.length} selected</span>
+        <span role="status">{manager.selectedIds.length} selected</span>
+        {manager.selectedIds.length > 0 && (
+          <button
+            type="button"
+            className="btn btn-link btn-sm p-0"
+            disabled={manager.isSaving || manager.isDeleting}
+            onClick={manager.clearSelection}
+          >
+            Clear selection
+          </button>
+        )}
+        {canExport && (
+          <button
+            type="button"
+            className="btn btn-outline-primary btn-sm"
+            disabled={!manager.selectedIds.length || manager.isSaving || manager.isDeleting}
+            onClick={() => downloadStudentCsv(manager.selectedStudents)}
+          >
+            Export selected CSV
+          </button>
+        )}
       </div>
     </header>
     <StatusAlerts
@@ -81,7 +107,7 @@ export default function StudentDashboard() {
       />
     )}
 
-    {(canSave || canEmail || canDelete) && (
+    {(canSave || canEmail || canSms || canDelete) && (
       <StudentActions
         selectedCount={manager.selectedIds.length}
         loading={manager.loading}
@@ -89,14 +115,27 @@ export default function StudentDashboard() {
         isDeleting={manager.isDeleting}
         canSave={canSave}
         canEmail={canEmail}
+        canSms={canSms}
         canDelete={canDelete}
         onSave={manager.saveStudent}
         onEmail={openEmail}
+        onSms={() => {
+          manager.setError('');
+          manager.setMessage('');
+          setShowSms(true);
+        }}
         onDelete={manager.removeSelected}
       />
     )}
 
     <EmailModal {...modalProps} message={modalProps.show ? manager.message : ''} />
+    {canSms && showSms && (
+      <SmsModal
+        students={manager.selectedStudents}
+        onClose={() => setShowSms(false)}
+        onSuccess={manager.setMessage}
+      />
+    )}
 
   </main>;
 }

@@ -101,7 +101,8 @@
 .directory-title, .paginationContainer { justify-content: space-between; }
 .directory-title { margin-bottom: 1.4rem; }
 .directory-title h1 { margin: 0; font-size: clamp(2.1rem, 4vw, 3rem); }
-.directory-summary { display: flex; gap: .85rem; font-size: .91rem; color: var(--muted); }
+.directory-summary { display: flex; flex-wrap: wrap; align-items: center; gap: .85rem; font-size: .91rem; color: var(--muted); }
+.directory-summary .btn-link { color: var(--accent); }
 .directory-summary span + span { border-left: 1px solid #c6b793; padding-left: .85rem; color: var(--accent); font-weight: 600; }
 .initial { background: #e6edf3; color: var(--ink); font: 1.1rem var(--serif); }
 .panel, .studentForm {

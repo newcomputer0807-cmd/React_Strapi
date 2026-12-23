@@ -1,9 +1,9 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import type { StudentSortField, SortOrder, PaginationMeta, Student, StudentInput } from '../types';
-import { validateStudent } from '../utils/validation';
+import { normalizePhoneNumber, validateStudent } from '../utils/validation';
 import { addStudent, deleteStudent, getStudents, updateStudent } from '../api/studentApi'
 
-const emptyForm: StudentInput = { name: '', age: 0, birthday: '', email: '' };
+const emptyForm: StudentInput = { name: '', age: 0, birthday: '', email: '', phoneNumber: '' };
 
 const emptyPage: PaginationMeta = {
     page: 1,
@@ -89,7 +89,8 @@ export function useStudentManager() {
                     name: selected.name,
                     age: selected.age,
                     birthday: selected.birthday.slice(0, 10),
-                    email: selected.email
+                    email: selected.email,
+                    phoneNumber: selected.phoneNumber ?? ''
                 });
         } else resetForm();
     };
@@ -105,7 +106,8 @@ export function useStudentManager() {
             const data = {
                 ...form,
                 name: form.name.trim(),
-                email: form.email.trim()
+                email: form.email.trim(),
+                phoneNumber: normalizePhoneNumber(form.phoneNumber) || null
             };
 
             if (selectedIds.length === 1) {
@@ -147,6 +149,6 @@ export function useStudentManager() {
         searchTerm, setSearchTerm, sortBy, setSortBy, sortOrder, setSortOrder,
         currentPage, setCurrentPage, pageSize, setPageSize, pagination,
         loading, isSaving, isDeleting, error, setError, message, setMessage,
-        handleSelection, saveStudent, removeSelected,
+        handleSelection, clearSelection, saveStudent, removeSelected,
     };
 }

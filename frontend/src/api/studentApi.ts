@@ -1,5 +1,6 @@
 
 import { apiRequest } from './client';
+import { normalizePhoneNumber } from '../utils/validation';
 import type {
   StudentInput, StudentListResponse,
   StudentResponse, StudentQuery
@@ -38,6 +39,10 @@ export async function getStudents(
       'filters[$or][1][email][$containsi]',
       search
     );
+    const phone = normalizePhoneNumber(search);
+    if (/^\+?\d+$/.test(phone)) {
+      query.set('filters[$or][2][phoneNumber][$contains]', phone);
+    }
   }
 
   // SERVER-SIDE SORTING

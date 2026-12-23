@@ -12,6 +12,8 @@ Use Node 24 and run npm ci separately in frontend and backend.
 
 ## Release checks
 
+For SMS, configure TWILIO_ACCOUNT_SID, TWILIO_AUTH_TOKEN and TWILIO_PHONE_NUMBER on the server. Restart Strapi and enable the SMS send permission for Administrator and Editor in Users & Permissions. Keep it disabled for Public. Run node --test sms.test.cjs in backend after building. Check delivery status in Twilio before retrying an uncertain submission.
+
 1. In frontend run npm run lint and npm run build.
 2. In backend run npm run build then node --test email.test.cjs. Start the service with npm start.
 3. In staging test signup, confirmation, login, session refresh, logout, role restrictions and attachment delivery to a test inbox. Verify database backup and restore before rollout.
